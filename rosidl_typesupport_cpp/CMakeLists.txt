@@ -73,6 +73,7 @@ if(BUILD_TESTING)
     ${TEST_LIB_DIR})
 
   find_package(ament_cmake_gtest REQUIRED)
+  find_package(Threads REQUIRED)
 
   ament_add_gtest(test_message_type_support test/test_message_type_support_dispatch.cpp
     APPEND_ENV
@@ -100,6 +101,27 @@ if(BUILD_TESTING)
       rcpputils::rcpputils
     )
     target_compile_definitions(test_service_type_support PUBLIC RCUTILS_ENABLE_FAULT_INJECTION)
+  endif()
+
+  ament_add_gtest(test_concurrent_dispatch test/test_concurrent_dispatch.cpp
+    APPEND_ENV
+    "DYLD_LIBRARY_PATH=${TEST_LIB_DIR}"
+    "LD_LIBRARY_PATH=${TEST_LIB_DIR}"
+    "PATH=${TEST_LIB_DIR}")
+  if(TARGET test_concurrent_dispatch)
+    target_link_libraries(test_concurrent_dispatch
+      ${PROJECT_NAME} rcpputils::rcpputils Threads::Threads)
+    add_dependencies(test_concurrent_dispatch rosidl_typesupport_cpp__test_type_support1)
+  endif()
+
+  if(CMAKE_SYSTEM_NAME STREQUAL "Linux" AND BUILD_SHARED_LIBS)
+    ament_add_gtest(test_runtime_unload test/test_runtime_unload.cpp)
+    if(TARGET test_runtime_unload)
+      target_link_libraries(test_runtime_unload ${CMAKE_DL_LIBS})
+      target_compile_definitions(test_runtime_unload PRIVATE
+        ROSIDL_TYPESUPPORT_CPP_LIBRARY_PATH="$<TARGET_FILE:${PROJECT_NAME}>")
+      add_dependencies(test_runtime_unload ${PROJECT_NAME})
+    endif()
   endif()
 
   # Test type_support_dispatch throws runtime error when trying to load this "library"

@@ -19,6 +19,7 @@
 #include <cstdio>
 #include <cstring>
 #include <memory>
+#include <mutex>
 #include <stdexcept>
 #include <string>
 
@@ -32,6 +33,8 @@ namespace rosidl_typesupport_cpp
 
 extern const char * typesupport_identifier;
 
+namespace
+{
 template<typename TypeSupport>
 const TypeSupport *
 get_typesupport_handle_function(
@@ -51,9 +54,14 @@ get_typesupport_handle_function(
       if (strcmp(map->typesupport_identifier[i], identifier) != 0) {
         continue;
       }
+      static std::mutex cache_mutex;
       rcpputils::SharedLibrary * lib = nullptr;
+      {
+        std::lock_guard<std::mutex> lock(cache_mutex);
+        lib = static_cast<rcpputils::SharedLibrary *>(map->data[i]);
+      }
 
-      if (!map->data[i]) {
+      if (!lib) {
         char library_basename[1024];
         int ret = rcutils_snprintf(
           library_basename, 1023, "%s__%s",
@@ -73,8 +81,9 @@ get_typesupport_handle_function(
           return nullptr;
         }
 
+        std::unique_ptr<rcpputils::SharedLibrary> candidate;
         try {
-          lib = new rcpputils::SharedLibrary(library_name);
+          candidate = std::make_unique<rcpputils::SharedLibrary>(library_name);
         } catch (const std::runtime_error & e) {
           RCUTILS_SET_ERROR_MSG_WITH_FORMAT_STRING(
             "Could not load library %s: %s", library_name.c_str(), e.what());
@@ -84,10 +93,15 @@ get_typesupport_handle_function(
             "Could not load library %s: %s", library_name.c_str(), e.what());
           return nullptr;
         }
-        map->data[i] = lib;
+        {
+          std::lock_guard<std::mutex> lock(cache_mutex);
+          // Another caller may have populated this slot while the library was loading.
+          if (!map->data[i]) {
+            map->data[i] = candidate.release();
+          }
+          lib = static_cast<rcpputils::SharedLibrary *>(map->data[i]);
+        }
       }
-      auto clib = static_cast<const rcpputils::SharedLibrary *>(map->data[i]);
-      lib = const_cast<rcpputils::SharedLibrary *>(clib);
 
       void * sym = nullptr;
 
@@ -116,6 +130,8 @@ get_typesupport_handle_function(
     handle->typesupport_identifier);
   return nullptr;
 }
+
+}  // namespace
 
 }  // namespace rosidl_typesupport_cpp
 
