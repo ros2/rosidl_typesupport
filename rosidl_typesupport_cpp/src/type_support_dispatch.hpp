@@ -54,8 +54,8 @@ get_typesupport_handle_function(
       if (strcmp(map->typesupport_identifier[i], identifier) != 0) {
         continue;
       }
-      // Message and service dispatch share one lock, including their library loads.
-      // Library initialization can dispatch through other generated maps in this thread.
+      // Keep one library owner per cache slot. The shared recursive mutex also allows
+      // library initializers to dispatch through other maps on this thread.
       std::unique_lock<std::recursive_mutex> lock(get_typesupport_dispatch_mutex());
       rcpputils::SharedLibrary * lib = nullptr;
 

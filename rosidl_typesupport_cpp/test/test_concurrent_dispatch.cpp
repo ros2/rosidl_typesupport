@@ -54,7 +54,8 @@ void concurrent_dispatch(const char * symbol, Dispatch dispatch)
     }
     EXPECT_EQ(result, expected);
   }
-  // Every first-use allocation must be owned by this slot; ASan catches overwritten owners.
+  // Concurrent initialization must leave only one library owner in the cache.
+  // Releasing it lets leak checks detect any allocations lost to overwritten entries.
   delete static_cast<rcpputils::SharedLibrary *>(libraries[0]);
 }
 }  // namespace
