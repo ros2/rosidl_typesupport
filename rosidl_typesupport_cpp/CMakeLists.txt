@@ -9,14 +9,12 @@ endif()
 find_package(ament_cmake_ros_core REQUIRED)
 find_package(rcutils REQUIRED)
 find_package(rcpputils REQUIRED)
-find_package(Threads REQUIRED)
 find_package(rosidl_runtime_c REQUIRED)
 find_package(rosidl_typesupport_c REQUIRED)
 
 ament_export_dependencies(ament_cmake_ros_core)
 ament_export_dependencies(rcutils)
 ament_export_dependencies(rcpputils)
-ament_export_dependencies(Threads)
 ament_export_dependencies(rosidl_runtime_c)
 ament_export_dependencies(rosidl_typesupport_c)
 
@@ -25,8 +23,7 @@ ament_python_install_package(${PROJECT_NAME})
 add_library(${PROJECT_NAME}
   src/identifier.cpp
   src/message_type_support_dispatch.cpp
-  src/service_type_support_dispatch.cpp
-  src/type_support_dispatch.cpp)
+  src/service_type_support_dispatch.cpp)
 if(WIN32)
   target_compile_definitions(${PROJECT_NAME}
     PRIVATE "ROSIDL_TYPESUPPORT_CPP_BUILDING_DLL")
@@ -42,7 +39,6 @@ target_link_libraries(${PROJECT_NAME} PUBLIC
   # the used C++ version as minimum to all consuming packages
   ament_cmake_ros_core::ament_ros_defaults)
 target_link_libraries(${PROJECT_NAME} PRIVATE
-  Threads::Threads
   rcpputils::rcpputils
   rcutils::rcutils)
 
@@ -77,6 +73,7 @@ if(BUILD_TESTING)
     ${TEST_LIB_DIR})
 
   find_package(ament_cmake_gtest REQUIRED)
+  find_package(Threads REQUIRED)
 
   ament_add_gtest(test_message_type_support test/test_message_type_support_dispatch.cpp
     APPEND_ENV
