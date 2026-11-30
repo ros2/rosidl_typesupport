@@ -33,6 +33,8 @@ namespace rosidl_typesupport_cpp
 
 extern const char * typesupport_identifier;
 
+namespace
+{
 template<typename TypeSupport>
 const TypeSupport *
 get_typesupport_handle_function(
@@ -128,6 +130,8 @@ get_typesupport_handle_function(
     handle->typesupport_identifier);
   return nullptr;
 }
+
+}  // namespace
 
 }  // namespace rosidl_typesupport_cpp
 

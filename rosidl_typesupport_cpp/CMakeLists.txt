@@ -114,6 +114,16 @@ if(BUILD_TESTING)
     add_dependencies(test_concurrent_dispatch rosidl_typesupport_cpp__test_type_support1)
   endif()
 
+  if(CMAKE_SYSTEM_NAME STREQUAL "Linux" AND BUILD_SHARED_LIBS)
+    ament_add_gtest(test_runtime_unload test/test_runtime_unload.cpp)
+    if(TARGET test_runtime_unload)
+      target_link_libraries(test_runtime_unload ${CMAKE_DL_LIBS})
+      target_compile_definitions(test_runtime_unload PRIVATE
+        ROSIDL_TYPESUPPORT_CPP_LIBRARY_PATH="$<TARGET_FILE:${PROJECT_NAME}>")
+      add_dependencies(test_runtime_unload ${PROJECT_NAME})
+    endif()
+  endif()
+
   # Test type_support_dispatch throws runtime error when trying to load this "library"
   file(GENERATE
     OUTPUT
