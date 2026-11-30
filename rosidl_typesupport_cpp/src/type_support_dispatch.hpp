@@ -19,6 +19,7 @@
 #include <cstdio>
 #include <cstring>
 #include <memory>
+#include <mutex>
 #include <stdexcept>
 #include <string>
 
@@ -31,6 +32,8 @@ namespace rosidl_typesupport_cpp
 {
 
 extern const char * typesupport_identifier;
+
+std::recursive_mutex & get_typesupport_dispatch_mutex() noexcept;
 
 template<typename TypeSupport>
 const TypeSupport *
@@ -51,6 +54,9 @@ get_typesupport_handle_function(
       if (strcmp(map->typesupport_identifier[i], identifier) != 0) {
         continue;
       }
+      // Message and service dispatch share one lock, including their library loads.
+      // Library initialization can dispatch through other generated maps in this thread.
+      std::unique_lock<std::recursive_mutex> lock(get_typesupport_dispatch_mutex());
       rcpputils::SharedLibrary * lib = nullptr;
 
       if (!map->data[i]) {
@@ -107,6 +113,7 @@ get_typesupport_handle_function(
 
       typedef const TypeSupport * (* funcSignature)(void);
       funcSignature func = reinterpret_cast<funcSignature>(sym);
+      lock.unlock();
       const TypeSupport * ts = func();
       return ts;
     }

@@ -9,12 +9,14 @@ endif()
 find_package(ament_cmake_ros_core REQUIRED)
 find_package(rcutils REQUIRED)
 find_package(rcpputils REQUIRED)
+find_package(Threads REQUIRED)
 find_package(rosidl_runtime_c REQUIRED)
 find_package(rosidl_typesupport_c REQUIRED)
 
 ament_export_dependencies(ament_cmake_ros_core)
 ament_export_dependencies(rcutils)
 ament_export_dependencies(rcpputils)
+ament_export_dependencies(Threads)
 ament_export_dependencies(rosidl_runtime_c)
 ament_export_dependencies(rosidl_typesupport_c)
 
@@ -23,7 +25,8 @@ ament_python_install_package(${PROJECT_NAME})
 add_library(${PROJECT_NAME}
   src/identifier.cpp
   src/message_type_support_dispatch.cpp
-  src/service_type_support_dispatch.cpp)
+  src/service_type_support_dispatch.cpp
+  src/type_support_dispatch.cpp)
 if(WIN32)
   target_compile_definitions(${PROJECT_NAME}
     PRIVATE "ROSIDL_TYPESUPPORT_CPP_BUILDING_DLL")
@@ -39,6 +42,7 @@ target_link_libraries(${PROJECT_NAME} PUBLIC
   # the used C++ version as minimum to all consuming packages
   ament_cmake_ros_core::ament_ros_defaults)
 target_link_libraries(${PROJECT_NAME} PRIVATE
+  Threads::Threads
   rcpputils::rcpputils
   rcutils::rcutils)
 
@@ -100,6 +104,17 @@ if(BUILD_TESTING)
       rcpputils::rcpputils
     )
     target_compile_definitions(test_service_type_support PUBLIC RCUTILS_ENABLE_FAULT_INJECTION)
+  endif()
+
+  ament_add_gtest(test_concurrent_dispatch test/test_concurrent_dispatch.cpp
+    APPEND_ENV
+    "DYLD_LIBRARY_PATH=${TEST_LIB_DIR}"
+    "LD_LIBRARY_PATH=${TEST_LIB_DIR}"
+    "PATH=${TEST_LIB_DIR}")
+  if(TARGET test_concurrent_dispatch)
+    target_link_libraries(test_concurrent_dispatch
+      ${PROJECT_NAME} rcpputils::rcpputils Threads::Threads)
+    add_dependencies(test_concurrent_dispatch rosidl_typesupport_cpp__test_type_support1)
   endif()
 
   # Test type_support_dispatch throws runtime error when trying to load this "library"
