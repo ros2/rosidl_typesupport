@@ -18,6 +18,7 @@
 #include <cstddef>
 #include <cstdio>
 #include <cstring>
+#include <filesystem>
 
 #include <memory>
 #include <stdexcept>
@@ -76,7 +77,7 @@ get_typesupport_handle_function(
         }
 
         try {
-          lib = new rcpputils::SharedLibrary(library_name);
+          lib = new rcpputils::SharedLibrary(std::filesystem::path{library_name});
         } catch (const std::runtime_error & e) {
           RCUTILS_SET_ERROR_MSG_WITH_FORMAT_STRING(
             "Could not load library %s: %s", library_name.c_str(), e.what());
