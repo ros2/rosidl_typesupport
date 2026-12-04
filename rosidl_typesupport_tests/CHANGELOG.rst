@@ -2,6 +2,9 @@
 Changelog for package rosidl_typesupport_tests
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
+3.5.2 (2026-12-04)
+------------------
+
 3.5.1 (2026-11-03)
 ------------------
 * Expect the single typesupport identifier in rosidl_typesupport_tests (`#178 <https://github.com/ros2/rosidl_typesupport/issues/178>`_)

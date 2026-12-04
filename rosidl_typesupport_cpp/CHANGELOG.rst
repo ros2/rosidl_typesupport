@@ -2,6 +2,11 @@
 Changelog for package rosidl_typesupport_cpp
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
+3.5.2 (2026-12-04)
+------------------
+* Use std::filesystem::path overloads from rcpputils (`#185 <https://github.com/ros2/rosidl_typesupport//issues/185>`_)
+* Contributors: Michael Carroll
+
 3.5.1 (2026-11-03)
 ------------------
 * Remove custom ament_cppcheck usage. (`#180 <https://github.com/ros2/rosidl_typesupport/issues/180>`_)
